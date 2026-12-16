@@ -1,13 +1,22 @@
+# BFS over each maze; queue doubles as the visited order.
 import os
-for f in os.listdir('/input'):
- if f[-3:]=='.in':
-  L=open('/input/'+f).read().splitlines();i=1;o=[]
-  for _ in range(int(L[0])):
-   R,C=map(int,L[i].split());g=L[i+1:i+1+R];i+=R+1
-   s=[(x,y)for x in range(R)for y in range(C)if g[x][y]=='S'][0]
-   d={s:0};q=[s]
-   for x,y in q:
-    for a,b in[(x+1,y),(x-1,y),(x,y+1),(x,y-1)]:
-     if 0<=a<R and 0<=b<C and g[a][b]!='#'and(a,b)not in d:d[a,b]=d[x,y]+1;q+=[(a,b)]
-   o+=[str([d.get((x,y),-1)for x in range(R)for y in range(C)if g[x][y]=='E'][0])]
-  open('/output/'+f[:-2]+'out','w').write('\n'.join(o)+'\n')
+for name in os.listdir('/input'):
+ if name.endswith('.in'):
+  rows=open('/input/'+name).read().splitlines()
+  pos=1
+  answers=[]
+  for case in range(int(rows[0])):
+   h,w=map(int,rows[pos].split())
+   grid=rows[pos+1:pos+1+h]
+   pos+=h+1
+   start=[(r,c) for r in range(h) for c in range(w) if grid[r][c]=='S'][0]
+   dist={start:0}
+   queue=[start]
+   for r,c in queue:
+    for nr,nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):
+     if 0<=nr<h and 0<=nc<w and grid[nr][nc]!='#' and (nr,nc) not in dist:
+      dist[nr,nc]=dist[r,c]+1
+      queue.append((nr,nc))
+   goal=[dist.get((r,c),-1) for r in range(h) for c in range(w) if grid[r][c]=='E'][0]
+   answers.append(str(goal))
+  open('/output/'+name[:-2]+'out','w').write('\n'.join(answers)+'\n')
